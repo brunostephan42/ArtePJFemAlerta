@@ -67,7 +67,7 @@
   .dest[aria-pressed="false"] .ico img { filter:brightness(0); }
   .dest .ico img { filter:brightness(0) invert(1); }
   .dest:disabled { opacity:.45; cursor:not-allowed; }
-  #postGo { width:100%; margin-top:10px; font-size:17px; padding:15px; }
+  #postGo, #postSave { width:100%; margin-top:10px; font-size:17px; padding:15px; }
   .pres { font-size:13px; margin:4px 0; }
   #pconfImgs img { height:150px; border-radius:8px; flex:none; }
   .gear img { width:22px; height:22px; pointer-events:none; }
@@ -124,19 +124,19 @@
 
   <div class="err" id="saveErr" style="text-align:center"></div>
   <div class="sticky">
-    <div class="row">
+    <div class="row" id="genRow">
       <button class="btn primary" id="save">Gerar feed</button>
       <button class="btn" id="saveBoth">Feed + stories</button>
     </div>
     <div id="postBox" style="display:none;margin-top:10px">
       <div class="hint" id="postWho" style="text-align:center;margin:0 0 8px"></div>
-      <div class="hint" style="margin:0 0 6px">Marque onde postar:</div>
       <div class="row" style="flex-wrap:nowrap">
         <button class="dest" data-kind="feed" aria-pressed="true"><span class="ico" data-icon="ig"></span>Feed<svg class="chk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="dest" data-kind="story" aria-pressed="true"><span class="ico" data-icon="ig"></span>Stories<svg class="chk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="dest" data-kind="x" aria-pressed="false" disabled title="Em breve"><span class="ico" data-icon="x"></span>Tweet<svg class="chk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <button class="btn primary" id="postGo">Postar</button>
+      <button class="btn" id="postSave">Salvar</button>
       <div class="err" id="postErr" style="text-align:center"></div>
     </div>
   </div>
@@ -518,6 +518,7 @@ async function initPost() {
     if (!r.ok) return;
     const me = await r.json();
     $('postBox').style.display = 'block';
+    $('genRow').style.display = 'none'; $('postBox').style.marginTop = '0';
     $('postWho').textContent = me.paused ? 'Postagem automática pausada pelo administrador.' : (me.connected ? `Conectado como ${me.email}` : `Logado como ${me.email} — Instagram ainda não conectado`);
   } catch (e) {}
 }
@@ -533,6 +534,11 @@ function captionText() {
   return [getTitle(), ...state.cards.map(c => c.text.trim()).filter(Boolean)].filter(Boolean).join('\n\n');
 }
 const NAMES = { feed: 'Feed do Instagram', story: 'Stories do Instagram', x: 'X' };
+$('postSave').addEventListener('click', () => {
+  const fmts = [...document.querySelectorAll('.dest[aria-pressed="true"]')].map(b => b.dataset.kind).filter(k => k === 'feed' || k === 'story');
+  if (!fmts.length) { $('postErr').textContent = 'Marque Feed e/ou Stories para salvar.'; $('postErr').style.display = 'block'; return; }
+  go(fmts, $('postSave'));
+});
 function chosen() { return [...document.querySelectorAll('.dest[aria-pressed="true"]:not(:disabled)')].map(b => b.dataset.kind); }
 $('postGo').addEventListener('click', async () => {
   const kinds = chosen();
