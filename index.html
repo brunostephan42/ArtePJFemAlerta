@@ -58,6 +58,9 @@
   .sr { position:absolute; left:-9999px; }
   .err { display:none; color:var(--red); font-size:13px; font-weight:700; margin-top:6px; }
   .gear { width:36px; height:36px; border:0; border-radius:50%; background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .btn.post { flex:1; font-size:13px; padding:11px 8px; border-color:var(--red); color:var(--red); }
+  .btn.post:disabled { opacity:.4; border-color:var(--line); color:var(--muted); }
+  #pconfImgs img { height:150px; border-radius:8px; flex:none; }
   .gear img { width:22px; height:22px; pointer-events:none; }
   .gear:active { background:var(--bg); }
   .modal { position:fixed; inset:0; z-index:9; background:rgba(0,0,0,.55); display:none; align-items:flex-end; justify-content:center; }
@@ -116,8 +119,32 @@
       <button class="btn primary" id="save">Gerar feed</button>
       <button class="btn" id="saveBoth">Feed + stories</button>
     </div>
+    <div id="postBox" style="display:none;margin-top:10px">
+      <div class="hint" id="postWho" style="text-align:center;margin:0 0 8px"></div>
+      <div class="row">
+        <button class="btn post" data-kind="feed">Postar no Feed</button>
+        <button class="btn post" data-kind="story">Postar no Stories</button>
+        <button class="btn post" data-kind="x" disabled title="Em breve">Postar no X</button>
+      </div>
+    </div>
   </div>
 </main>
+
+<div id="pconf" class="modal" role="dialog" aria-modal="true" aria-labelledby="pconfTitle">
+  <div class="panel">
+    <h3 id="pconfTitle">Confirmar postagem</h3>
+    <div class="hint" id="pconfMsg" style="margin:6px 0 0"></div>
+    <div id="pconfImgs" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0"></div>
+    <label class="hint" for="pconfCaption" id="pconfCapLabel">Legenda do post</label>
+    <textarea id="pconfCaption" style="min-height:90px;margin-top:4px"></textarea>
+    <div class="err" id="pconfErr"></div>
+    <div class="hint" id="pconfOk" style="display:none;color:#1a7f37;font-weight:700"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="pconfGo">Publicar agora</button>
+      <button class="btn" id="pconfClose">Cancelar</button>
+    </div>
+  </div>
+</div>
 
 <div id="cfg" class="modal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
   <div class="panel">
@@ -458,7 +485,75 @@ async function go(fmts, btn) {
 $('save').addEventListener('click', () => go([state.fmt], $('save')));
 $('saveBoth').addEventListener('click', () => go(['feed', 'story'], $('saveBoth')));
 
-renderCards(); draw(state.fmt, 0);
+/* ---------- postagem automática (só pelo endereço do porteiro) ---------- */
+let postKind = 'feed', postImgs = [];
+async function initPost() {
+  if (!location.hostname.endsWith('.workers.dev')) return;
+  try {
+    const r = await fetch('/api/me', { credentials: 'same-origin' });
+    if (!r.ok) return;
+    const me = await r.json();
+    $('postBox').style.display = 'block';
+    $('postWho').textContent = me.paused ? 'Postagem automática pausada pelo administrador.' : (me.connected ? `Conectado como ${me.email}` : `Logado como ${me.email} — Instagram ainda não conectado`);
+  } catch (e) {}
+}
+async function jpegs(kind) {
+  const out = [];
+  for (let i = 0; i < state.cards.length; i++) {
+    const c = await draw(kind === 'story' ? 'story' : 'feed', i, document.createElement('canvas'));
+    out.push(await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)));
+  }
+  return out;
+}
+function captionText() {
+  const parts = [getTitle(), ...state.cards.map(c => c.text.trim()).filter(Boolean)];
+  return parts.filter(Boolean).join('\n\n');
+}
+document.querySelectorAll('.btn.post').forEach(b => b.addEventListener('click', async () => {
+  if (b.disabled || !validate()) return;
+  postKind = b.dataset.kind;
+  const label = b.textContent; b.textContent = 'Gerando…';
+  try { postImgs = await jpegs(postKind); } finally { b.textContent = label; }
+  const n = postImgs.length;
+  $('pconfTitle').textContent = postKind === 'story' ? 'Postar no Stories' : 'Postar no Feed';
+  $('pconfMsg').textContent = postKind === 'story'
+    ? `${n} ${n > 1 ? 'stories serão publicados' : 'story será publicado'} no @pjfemalerta.`
+    : (n > 1 ? `Um carrossel com ${n} imagens será publicado no feed do @pjfemalerta.` : 'Uma imagem será publicada no feed do @pjfemalerta.');
+  $('pconfImgs').innerHTML = '';
+  postImgs.forEach(bl => { const im = document.createElement('img'); im.src = URL.createObjectURL(bl); im.alt = ''; $('pconfImgs').appendChild(im); });
+  const isFeed = postKind === 'feed';
+  $('pconfCaption').style.display = $('pconfCapLabel').style.display = isFeed ? '' : 'none';
+  $('pconfCaption').value = captionText();
+  $('pconfErr').style.display = 'none'; $('pconfOk').style.display = 'none';
+  $('pconfGo').style.display = ''; $('pconfGo').disabled = false; $('pconfGo').textContent = 'Publicar agora';
+  $('pconfClose').textContent = 'Cancelar';
+  $('pconf').style.display = 'flex';
+}));
+$('pconfClose').addEventListener('click', () => { $('pconf').style.display = 'none'; });
+$('pconfGo').addEventListener('click', async () => {
+  const go = $('pconfGo'), err = $('pconfErr');
+  go.disabled = true; err.style.display = 'none';
+  try {
+    go.textContent = 'Enviando imagens…';
+    const fd = new FormData();
+    postImgs.forEach((bl, i) => fd.append('files', new File([bl], `img${i + 1}.jpg`, { type: 'image/jpeg' })));
+    let r = await fetch('/api/upload', { method: 'POST', body: fd, credentials: 'same-origin' });
+    let d = await r.json(); if (!r.ok) throw new Error(d.error || 'Falha no envio.');
+    go.textContent = 'Publicando no Instagram…';
+    r = await fetch('/api/publish', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: postKind, ids: d.ids, caption: postKind === 'feed' ? $('pconfCaption').value : '', title: getTitle() }) });
+    d = await r.json(); if (!r.ok) throw new Error(d.error || 'Falha ao publicar.');
+    $('pconfOk').textContent = 'Publicado! ' + (d.link ? 'Abrindo o post…' : '');
+    $('pconfOk').style.display = 'block';
+    go.style.display = 'none'; $('pconfClose').textContent = 'Fechar';
+    if (d.link) { const a = document.createElement('a'); a.href = d.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver no Instagram'; $('pconfOk').textContent = 'Publicado! '; $('pconfOk').appendChild(a); }
+  } catch (e) {
+    err.textContent = e.message; err.style.display = 'block';
+    go.disabled = false; go.textContent = 'Tentar de novo';
+  }
+});
+
+renderCards(); draw(state.fmt, 0); initPost();
 }
 </script>
 </body>
