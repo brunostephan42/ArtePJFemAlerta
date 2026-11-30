@@ -325,12 +325,11 @@ function renderCards() {
       <label class="sr" for="tx${i}">Texto do quadro ${i + 1}</label>
       <textarea id="tx${i}" data-act="text" placeholder="${PLACEHOLDER}"></textarea>
       <div class="hint"><span class="count" id="ct${i}"></span>${i === 0 ? 'A letra se ajusta sozinha para caber.' : '&nbsp;'}</div>
-      <div class="photo-row row">
+      <div class="photo-row row" style="flex-wrap:nowrap">
         <label class="btn small" for="ph${i}">${c.photo ? 'Trocar foto' : 'Inserir foto'}</label>
         <input class="sr" type="file" id="ph${i}" accept="image/*" data-act="photo">
-        <button class="gear" data-act="gear" aria-label="Configurar foto do quadro ${i + 1}" title="Formato e posição da foto"><img src="${GEAR_SRC}" alt=""></button>
-        <span class="hint" style="margin:0">${c.shape === 'square' ? 'Quadrada' : 'Horizontal'} · ${c.pos === 'above' ? 'acima' : 'abaixo'} do texto</span>
         ${c.photo ? `<button class="btn small" data-act="rmphoto">Remover foto</button>` : ''}
+        <button class="gear" data-act="gear" aria-label="Configurar foto do quadro ${i + 1}" title="Formato e posição da foto"><img src="${GEAR_SRC}" alt=""></button>
       </div>
       ${c.photo ? `<div class="opt"><span>Enquadramento (para cima / para baixo)</span><input type="range" min="0" max="100" value="${c.photoY}" data-act="y"></div>` : ''}
     </div>`).join('');
