@@ -197,7 +197,8 @@ $('gateLogo').src = $('headLogo').src = LOGO_SRC;
 
 /* ---------- senha ---------- */
 async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-try { if (localStorage.getItem('pjfAlertaOk') === PW_HASH) $('gate').remove(); } catch (e) {}
+if (location.hostname.endsWith('.workers.dev')) $('gate').remove(); // no endereço do porteiro, o login por e-mail já protege
+try { if ($('gate') && localStorage.getItem('pjfAlertaOk') === PW_HASH) $('gate').remove(); } catch (e) {}
 if ($('gate')) {
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
