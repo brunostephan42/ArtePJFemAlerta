@@ -65,6 +65,7 @@
   .dash-row .nm { flex:1; font-weight:700; }
   .dash-row .sub { font-size:12px; color:var(--muted); font-weight:400; display:block; margin-top:2px; }
   .dash-row .n { font-weight:700; }
+  .kill { margin-top:20px; background:#fff; border:1.5px solid var(--red); border-radius:12px; padding:14px; font-size:14px; line-height:1.5; margin-bottom:16px; } .kill.on { background:#fdecec; }
   .dash-about p { font-size:14px; line-height:1.55; margin:0 0 10px; } .dash-log h4 { margin:16px 0 6px; } .dash-log li { font-size:14px; margin:3px 0; }
   .sticky { position:sticky; bottom:0; padding:12px 0 calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) 30%); }
   .sr { position:absolute; left:-9999px; }
@@ -733,7 +734,7 @@ const PEOPLE = {
   'pjfgerenciaimprensa@gmail.com': 'Pedro Brasil',
   'wesllapn@gmail.com': 'Weslla',
 };
-const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog"]]];
+const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog","Inserida no Painel a aba Sobre: objetivo do app e como funciona a segurança","Removido o limite de 15 posts por hora, para não travar a comunicação em calamidades","Inserido o botão de emergência \"Desligar app\" na aba Sobre: qualquer pessoa da equipe desliga, só o administrador religa, com registro de quem fez"]]];
 const who = e => PEOPLE[(e || '').toLowerCase()] || (e || '').split('@')[0];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ABOUT_HTML = `<div class="dash-log dash-about">
@@ -745,16 +746,16 @@ const ABOUT_HTML = `<div class="dash-log dash-about">
 <p><b>3. A chave do Instagram nunca aparece.</b> A ligação com o Instagram foi autorizada uma única vez pela Meta, pelo login oficial (Facebook Login for Business), por uma administradora do portfólio da conta. A Meta entregou um token de acesso direto ao servidor, que o guarda num cofre interno (Cloudflare Workers KV). Esse token nunca vai para o celular ou computador de quem usa o sistema, não aparece na tela e ninguém da equipe precisa conhecer a senha do Instagram. A chave secreta do aplicativo da Meta fica guardada como Secret criptografado no Cloudflare.</p>
 <p><b>4. Permissões mínimas.</b> O aplicativo da Meta tem só duas permissões: ler o perfil (instagram_basic) e publicar posts (instagram_content_publish). Ele não lê mensagens diretas, não vê dados de seguidores, não mexe em anúncios e não apaga posts. Além disso, o sistema só aceita publicar na conta @pjfemalerta.</p>
 <p><b>5. Imagens temporárias.</b> Para publicar, o Instagram precisa buscar a imagem num endereço da internet. O sistema guarda cada arte com um nome aleatório impossível de adivinhar (UUID) e a apaga automaticamente depois de 1 hora. Só são aceitas imagens JPEG de até 8 MB.</p>
-<p><b>6. Travas e registro.</b> O sistema aceita no máximo 15 publicações por hora, para conter erros ou abusos. Cada post fica registrado com quem publicou, quando e o link (é o que aparece em "Últimos posts"). O administrador pode pausar todas as publicações automáticas com um clique.</p>
+<p><b>6. Registro e pausa.</b> Não há limite de publicações por hora, para não travar a comunicação numa calamidade. Cada post fica registrado com quem publicou, quando e o link (é o que aparece em "Últimos posts"). Qualquer pessoa da equipe pode desligar o app na hora pelo botão de emergência no fim desta aba; fica registrado quem desligou e quando, e só o administrador pode religar.</p>
 <p><b>7. O que fica público.</b> A versão sem login (no GitHub Pages) só gera e salva artes no aparelho; ela não publica nada e não guarda nenhuma chave. Todo o tráfego usa HTTPS (conexão criptografada).</p>
-<p><b>Para desligar tudo, se preciso:</b> pausar no sistema, remover os e-mails da lista do Cloudflare Access ou remover o aplicativo "Secom PJF" nas configurações do portfólio empresarial da Meta. Qualquer uma dessas ações corta a publicação na hora.</p>
+<p><b>Para desligar tudo, se preciso:</b> usar o botão de emergência abaixo, remover os e-mails da lista do Cloudflare Access ou remover o aplicativo "Secom PJF" nas configurações do portfólio empresarial da Meta. Qualquer uma dessas ações corta a publicação na hora.</p>
 <p class="hint" style="margin-top:14px">Ponto de atenção conhecido: a segurança do conjunto também depende das contas de quem administra o Cloudflare, o GitHub e o portfólio da Meta. Por isso, essas contas devem ter verificação em duas etapas ativada.</p>
 </div>`;
 let dashData = null, dashTab = 'last';
 function dashRender() {
   $('dashTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === dashTab));
   const B = $('dashBody');
-  if (dashTab === 'about') { B.innerHTML = ABOUT_HTML; return; }
+  if (dashTab === 'about') { B.innerHTML = ABOUT_HTML + killBox(); return; }
   if (dashTab === 'log') {
     B.innerHTML = '<div class="dash-log">' + CHANGELOG.slice().reverse().map(([v, items]) =>
       `<h4>${v}</h4><ul>${items.map((t, i) => `<li><b>${v}.${i + 1}</b> — ${esc(t)}</li>`).join('')}</ul>`).join('') + '</div>';
@@ -782,6 +783,46 @@ async function openDash() {
 $('dashLink').addEventListener('click', e => { e.preventDefault(); openDash(); });
 $('dashClose').addEventListener('click', () => { $('dash').style.display = 'none'; document.body.style.overflow = ''; });
 $('dashTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dashTab = b.dataset.t; dashRender(); });
+let ME = null;
+const fmtWhen = w => { const d = new Date(w), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)} às ${p(d.getHours())}:${p(d.getMinutes())}`; };
+function showPaused() {
+  const el = $('postWho');
+  if (ME && ME.paused) {
+    const i = ME.pauseInfo;
+    el.innerHTML = `<b style="color:var(--red)">App desligado</b>${i ? ` por ${esc(who(i.email))} em ${fmtWhen(i.when)}` : ''}. Nada será postado até o administrador religar.`;
+    el.style.display = 'block';
+  } else { el.style.display = 'none'; }
+}
+function killBox() {
+  if (!ME) return '';
+  const log = (dashData && dashData.pauseLog) || [];
+  const hist = log.length ? `<div class="hint" style="margin:10px 0 0">${log.map(l => `${l.action === 'desligou' ? 'Desligado' : 'Religado'} por ${esc(who(l.email))} em ${fmtWhen(l.when)}`).join('<br>')}</div>` : '';
+  if (ME.paused) {
+    const i = ME.pauseInfo;
+    return `<div class="kill on"><b>O app está DESLIGADO.</b><br>${i ? `Desligado por ${esc(who(i.email))} em ${fmtWhen(i.when)}.` : ''} Nenhum post será publicado até religar.
+      ${ME.admin ? '<button class="btn primary" id="killBtn" data-v="0" style="width:100%;margin-top:10px">Religar app</button>' : '<div class="hint" style="margin:8px 0 0">Só o administrador pode religar.</div>'}${hist}</div>`;
+  }
+  return `<div class="kill"><b>Botão de emergência</b><br>Corta na hora qualquer publicação pelo sistema, para todos, até o administrador religar. Fica registrado quem desligou.
+    <div id="killAsk" style="display:none;margin-top:10px;padding:10px;background:#fdecec;border-radius:10px">Ao confirmar, o aplicativo irá travar para todos os usuários, podendo apenas ser religado pelo administrador, que receberá a informação de quem bloqueou. Deseja prosseguir?
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn" id="killNo" type="button">Cancelar</button><button class="btn primary" id="killBtn" data-v="1" type="button">Sim, desligar</button></div></div>
+    <button class="btn" id="killOpen" type="button" style="width:100%;margin-top:10px;border-color:var(--red);color:var(--red);font-weight:700">Desligar app</button>${hist}</div>`;
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('#killOpen')) { $('killAsk').style.display = 'block'; $('killOpen').style.display = 'none'; return; }
+  if (e.target.closest('#killNo')) { $('killAsk').style.display = 'none'; $('killOpen').style.display = ''; return; }
+  const b = e.target.closest('#killBtn'); if (!b) return;
+  const turnOff = b.dataset.v === '1';
+  b.disabled = true; b.textContent = turnOff ? 'Desligando…' : 'Religando…';
+  try {
+    const r = await fetch('/api/pause', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paused: turnOff }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Não deu certo.');
+    ME.paused = d.paused; ME.pauseInfo = d.pauseInfo; showPaused();
+    try { const r2 = await fetch('/api/stats', { credentials: 'same-origin' }); if (r2.ok) dashData = await r2.json(); } catch (_) {}
+  } catch (err) { alertBox(err.message); }
+  dashRender();
+});
+function alertBox(m) { const el = $('dashBody'); el.insertAdjacentHTML('afterbegin', `<div class="err" style="display:block;margin-bottom:10px">${esc(m)}</div>`); }
 async function initPost() {
   if (!location.hostname.endsWith('.workers.dev')) return;
   try {
@@ -790,7 +831,7 @@ async function initPost() {
     const me = await r.json();
     $('postBox').style.display = 'block'; $('dashLink').style.display = 'inline';
     $('genRow').style.display = 'none'; $('postBox').style.marginTop = '0';
-    if (me.paused) { $('postWho').textContent = 'Postagem automática pausada pelo administrador.'; $('postWho').style.display = 'block'; }
+    ME = me; showPaused();
   } catch (e) {}
 }
 async function jpegs(fmt) {
@@ -814,6 +855,7 @@ function chosen() { return [...document.querySelectorAll('.dest[aria-pressed="tr
 $('postGo').addEventListener('click', async () => {
   const kinds = chosen();
   if (!kinds.length) { $('postErr').textContent = 'Marque pelo menos um lugar para postar.'; $('postErr').style.display = 'block'; return; }
+  if (ME && ME.paused) { $('postErr').textContent = 'O app está desligado. Peça ao administrador para religar.'; $('postErr').style.display = 'block'; return; }
   if (hasVideo()) { $('postErr').textContent = 'Postar vídeo direto ainda não está pronto. Use o botão Salvar e poste pelo app.'; $('postErr').style.display = 'block'; return; }
   if (!validate()) return;
   const go = $('postGo'); go.lastChild.textContent = 'Gerando…'; go.disabled = true;
