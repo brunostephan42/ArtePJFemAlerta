@@ -48,6 +48,9 @@
   .count.over { color:var(--red); font-weight:700; }
   .card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .card-head b { font-size:14px; }
+  .card-head .rm .x { color:var(--red); font-weight:700; margin-left:4px; pointer-events:none; }
+  .card-head .rm.on { color:var(--red); font-weight:700; }
+  #titleSel:disabled, #titleCustom:disabled { background:#eee; cursor:not-allowed; }
   .card-head .rm { border:0; background:none; color:var(--muted); font:inherit; font-size:13px; cursor:pointer; padding:4px; }
   .photo-row { margin-top:10px; }
   input[type=range] { width:100%; accent-color:var(--red); }
@@ -107,7 +110,7 @@
 
 <main>
   <div class="box">
-    <label class="t" for="titleSel">1. Título</label>
+    <div class="card-head"><label class="t" for="titleSel" style="margin:0">1. Título</label><button class="rm" id="noTitle" type="button">Sem título</button></div>
     <select id="titleSel"></select>
     <input type="text" id="titleCustom" placeholder="Ou digite um título personalizado" autocomplete="off" style="margin-top:10px">
   </div>
@@ -257,11 +260,19 @@ const assets = Promise.all([
 const measure = document.createElement('canvas').getContext('2d');
 
 /* ---------- título ---------- */
-$('titleSel').innerHTML = TITLES.map(t => `<option${t === DEFAULT_TITLE ? ' selected' : ''}>${t}</option>`).join('') + '<option value="">Sem título</option>';
-function syncTitle() { $('titleSel').style.opacity = $('titleCustom').value.trim() ? '.4' : '1'; }
+$('titleSel').innerHTML = TITLES.map(t => `<option${t === DEFAULT_TITLE ? ' selected' : ''}>${t}</option>`).join('');
+let noTitle = false;
+function syncTitle() {
+  $('titleSel').disabled = $('titleCustom').disabled = noTitle;
+  $('titleSel').style.opacity = noTitle || $('titleCustom').value.trim() ? '.4' : '1';
+  $('titleCustom').style.opacity = noTitle ? '.4' : '1';
+  $('noTitle').textContent = noTitle ? 'Usar título' : 'Sem título';
+  $('noTitle').classList.toggle('on', noTitle);
+}
+$('noTitle').addEventListener('click', () => { noTitle = !noTitle; syncTitle(); refresh(); });
 $('titleSel').addEventListener('change', () => { $('titleCustom').value = ''; syncTitle(); refresh(); });
 $('titleCustom').addEventListener('input', () => { syncTitle(); refresh(); });
-const getTitle = () => ($('titleCustom').value.trim() || $('titleSel').value).trim().toUpperCase();
+const getTitle = () => noTitle ? '' : ($('titleCustom').value.trim() || $('titleSel').value).trim().toUpperCase();
 
 /* ---------- layout ---------- */
 const W = 1080, CARD_X = 108, CARD_W = 864, PAD = 56, INNER_X = CARD_X + PAD, INNER_W = CARD_W - PAD * 2, GAP = 30, HEADER = 140;
@@ -414,7 +425,7 @@ function renderCards() {
   const multi = state.cards.length > 1;
   $('cards').innerHTML = state.cards.map((c, i) => `
     <div class="box" data-i="${i}">
-      <div class="card-head"><b>${multi ? 'Quadro ' + (i + 1) : '2. Texto'}</b>${multi ? `<button class="rm" data-act="rm">Remover quadro</button>` : ''}</div>
+      <div class="card-head"><b>${multi ? 'Quadro ' + (i + 1) : '2. Texto'}</b>${multi ? `<button class="rm" data-act="rm">Remover quadro <span class="x">✕</span></button>` : ''}</div>
       <label class="sr" for="tx${i}">Texto do quadro ${i + 1}</label>
       <textarea id="tx${i}" data-act="text" placeholder="${PLACEHOLDER}"${isFull(c) ? ' style="display:none"' : ''}></textarea>
       ${isFull(c) ? '<div class="hint" style="margin:0 0 8px">Foto em tela inteira: este quadro não usa o modelo nem o texto.</div>' : `<div class="hint"><span class="count" id="ct${i}"></span>${i === 0 ? 'A letra se ajusta sozinha para caber.' : '&nbsp;'}</div>`}
