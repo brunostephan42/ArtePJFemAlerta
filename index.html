@@ -519,6 +519,49 @@ $('addCard').addEventListener('click', () => {
 });
 $('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.current = +b.dataset.i; renderPick(); refresh(); });
 
+// Arrastar a prévia para o lado troca de quadro no carrossel
+(() => {
+  const cv = $('cv');
+  cv.parentElement.style.overflow = 'hidden';
+  cv.style.touchAction = 'pan-y';
+  let x0 = null, y0 = 0, dx = 0, lock = null, busy = false;
+  const setX = (x, ms, ease) => { cv.style.transition = ms ? `transform ${ms}ms ${ease}` : 'none'; cv.style.transform = x ? `translateX(${x}px)` : ''; };
+  cv.addEventListener('touchstart', e => {
+    if (busy || state.cards.length < 2 || e.touches.length > 1) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; lock = null; setX(0, 0);
+  }, { passive: true });
+  cv.addEventListener('touchmove', e => {
+    if (x0 === null) return;
+    dx = e.touches[0].clientX - x0;
+    const dy = e.touches[0].clientY - y0;
+    if (lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (lock !== 'x') return;
+    e.preventDefault();
+    const atEdge = (state.current === 0 && dx > 0) || (state.current === state.cards.length - 1 && dx < 0);
+    setX(atEdge ? dx / 3 : dx, 0);
+  }, { passive: false });
+  const end = () => {
+    if (x0 === null) return; x0 = null;
+    if (lock !== 'x') { setX(0, 0); return; }
+    const w = cv.offsetWidth;
+    const dir = dx < -w * 0.18 ? 1 : dx > w * 0.18 ? -1 : 0;
+    const n = state.current + dir;
+    if (!dir || n < 0 || n >= state.cards.length) { setX(0, 180, 'ease-out'); return; }
+    busy = true;
+    setX(dir > 0 ? -w : w, 150, 'ease-in');
+    setTimeout(async () => {
+      state.current = n; renderPick(); clearTimeout(t);
+      try { await draw(state.fmt, n); if (isVid(state.cards[n])) livePreview(); } catch (err) {}
+      setX(dir > 0 ? w : -w, 0);
+      cv.offsetWidth;
+      setX(0, 180, 'ease-out');
+      setTimeout(() => { busy = false; }, 190);
+    }, 150);
+  };
+  cv.addEventListener('touchend', end);
+  cv.addEventListener('touchcancel', end);
+})();
+
 function seg(id, key, after) {
   $(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -726,15 +769,16 @@ const PEOPLE = {
   'brunostephan@gmail.com': 'Bruno',
   'giliard.gt@gmail.com': 'Giliard',
   'mafefonseca00889@gmail.com': 'Maria Fernanda',
-  'annavirginapjf@gmail.com': 'Anna Virgínia',
+  'annavirginiapjf@gmail.com': 'Anna Virgínia',
   'taismoraesgr@gmail.com': 'Taís',
   'cayo.smu@gmail.com': 'Cayo',
   'jpsecompjf@gmail.com': 'João Pedro',
   'vanessaingridpjf@gmail.com': 'Vanessa',
   'pjfgerenciaimprensa@gmail.com': 'Pedro Brasil',
   'wesllapn@gmail.com': 'Weslla',
+  'juliapesso@gmail.com': 'Júlia',
 };
-const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog","Inserida no Painel a aba Sobre: objetivo do app e como funciona a segurança","Removido o limite de 15 posts por hora, para não travar a comunicação em calamidades","Inserido o botão de emergência \"Desligar app\" na aba Sobre: qualquer pessoa da equipe desliga, só o administrador religa, com registro de quem fez","Aviso automático ao administrador por e-mail e notificação no celular quando o app é desligado ou religado"]]];
+const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog","Inserida no Painel a aba Sobre: objetivo do app e como funciona a segurança","Removido o limite de 15 posts por hora, para não travar a comunicação em calamidades","Inserido o botão de emergência \"Desligar app\" na aba Sobre: qualquer pessoa da equipe desliga, só o administrador religa, com registro de quem fez","Aviso automático ao administrador por e-mail e notificação no celular quando o app é desligado ou religado","Na prévia do carrossel, arrastar a arte para o lado passa para o quadro seguinte ou anterior"]]];
 const who = e => PEOPLE[(e || '').toLowerCase()] || (e || '').split('@')[0];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ABOUT_HTML = `<div class="dash-log dash-about">
