@@ -110,7 +110,10 @@
   #gate h2 { margin:0 0 14px; font-size:20px; font-weight:900; }
 
   /* ===== BETA: edição direto na arte ===== */
-  body.beta #titleBox, body.beta #addCard, body.beta #addHint { display:none; }
+  body.beta #titleBox, body.beta #addCard, body.beta #addHint, body.beta #segFmt, body.beta #bHint { display:none !important; }
+  body.beta #pick { display:flex !important; margin-top:0 !important; }
+  body.beta #pick button { width:36px; min-width:36px; height:36px; padding:0; border-radius:50%; font-weight:700; }
+  body.beta #pick button.plus { font-size:20px; font-weight:400; line-height:1; color:var(--ink); background:#fff; }
   body.beta #cards { position:absolute; left:-9999px; top:0; width:320px; height:1px; overflow:hidden; }
   .betaTag { font-size:10px; font-weight:700; letter-spacing:.06em; background:#fff; color:var(--red); border-radius:999px; padding:3px 8px; }
   #cv.tappable { cursor:pointer; }
@@ -153,9 +156,9 @@
   .pv-clip .ined, .pv-clip .ined:focus { border:0; box-shadow:none; outline:none; padding:0; border-radius:0; background:transparent; min-height:0; }
   .ined { position:absolute; display:none; margin:0; padding:0; border:0; outline:none; background:transparent; resize:none; overflow:hidden; font-family:'Roboto Slab', Georgia, serif; color:#1d1d1f; caret-color:var(--red); -webkit-appearance:none; appearance:none; border-radius:0; white-space:pre-wrap; word-break:break-word; z-index:2; }
   .ined::placeholder { color:#b3b3b8; }
-  #inTi { font-weight:700; color:#111; text-transform:uppercase; white-space:nowrap; }
+  #inTi { font-weight:700; color:#111; text-transform:uppercase; }
   .edbox { position:absolute; display:none; border:1.5px dashed rgba(215,38,46,.55); border-radius:6px; pointer-events:none; z-index:1; }
-  #tiArrow { position:absolute; display:none; z-index:3; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:12px; line-height:1; padding:0; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  #tiArrow { position:absolute; display:none; z-index:5; width:40px; height:40px; border:0; background:transparent; color:#1d1d1f; font-size:13px; line-height:1; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   #bToast { position:fixed; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; background:#1d1d1f; color:#fff; font-size:13px; padding:10px 16px; border-radius:12px; max-width:86vw; text-align:center; display:none; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 </style>
 </head>
@@ -193,7 +196,7 @@
       <button data-v="story">Stories 1080×1920</button>
     </div>
     <div class="pick" id="pick" style="margin-top:12px"></div>
-    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas><div class="edbox" id="edBox"></div><textarea class="ined" id="inTx" rows="1" placeholder="Escreva aqui" aria-label="Texto do quadro"></textarea><input class="ined" id="inTi" type="text" autocomplete="off" aria-label="Título" enterkeyhint="done"><button id="tiArrow" type="button" aria-label="Escolher título pronto">▼</button></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
+    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas><div class="edbox" id="edBox"></div><textarea class="ined" id="inTx" rows="1" placeholder="Escreva aqui" aria-label="Texto do quadro"></textarea><textarea class="ined" id="inTi" rows="1" autocomplete="off" aria-label="Título" enterkeyhint="done" placeholder="TÍTULO"></textarea><button id="tiArrow" type="button" aria-label="Escolher título pronto">▼</button></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
     <div class="bhint" id="bHint">Toque no título, no texto ou na foto da arte para editar.</div>
     <div class="btools" id="bTools"></div>
   </div>
@@ -221,7 +224,6 @@
 
 
 <div class="bs" id="bsTitle"><div class="sh"><div class="grab"></div><h3>Título</h3>
-  <div class="custom"><input type="text" id="bTitleIn" placeholder="Título personalizado" autocomplete="off"><button type="button" id="bTitleOk">Usar</button></div>
   <div class="list" id="bTitleList"></div></div></div>
 <div class="bs" id="bsMedia"><div class="sh"><div class="grab"></div><h3 id="bMediaTitle">Anexo</h3><div class="list" id="bMediaList"></div></div></div>
 <div id="bToast"></div>
@@ -386,18 +388,23 @@ function wrap(text, maxW) {
 }
 
 let PV = false, EDIT = null;
+const TITLE_GAP_R = 80;
 const GHOST = 'Toque para escrever o texto';
 function layout(card, idx, fmt, size) {
   const { maxH } = frame(fmt);
-  const title = idx === 0 ? getTitle() : '';
-  const titleSize = 48;
+  const titleRaw = idx === 0 ? getTitle() : '';
+  const tGhost = BETA && PV && idx === 0 && !titleRaw;
+  const title = titleRaw || (tGhost ? 'TÍTULO' : '');
+  const titleSize = 48, tlh = 58;
+  let tLines = null;
+  if (BETA && title) { measure.font = `700 ${titleSize}px "Roboto Slab"`; tLines = wrap(title, INNER_W - TITLE_GAP_R); }
   const ghost = BETA && PV && !card.text.trim() && !isFull(card);
   const text = card.text.trim() || (ghost ? GHOST : (card.photo || title ? '' : PLACEHOLDER));
   measure.font = `400 ${size}px "Roboto Slab"`;
   const lines = text ? wrap(text, INNER_W) : [];
   const lh = Math.round(size * 1.48);
   const blocks = [];
-  if (title) blocks.push({ kind: 'title', h: titleSize });
+  if (title) blocks.push({ kind: 'title', h: tLines ? tLines.length * tlh - (tlh - titleSize) : titleSize });
   const photoBlock = inCard(card) ? { kind: 'photo', h: 0 } : null;
   if (photoBlock && card.pos === 'above') blocks.push(photoBlock);
   if (lines.length) blocks.push({ kind: 'text', h: lines.length * lh - (lh - size) + 8 });
@@ -411,7 +418,7 @@ function layout(card, idx, fmt, size) {
   }
   const h = fixed + ph;
   const ok = h <= maxH && (!photoBlock || card.shape !== 'square' || ph >= 420);
-  return { ok, h, blocks, lines, lh, size, title, titleSize, pw, ph, placeholder: !card.text.trim() && (ghost || (!card.photo && !title)) };
+  return { ok, h, blocks, lines, lh, size, title, titleSize, pw, ph, placeholder: !card.text.trim() && (ghost || (!card.photo && !title)), tLines, tlh, tGhost };
 }
 
 function bestSize(card, idx, fmt) {
@@ -472,7 +479,10 @@ async function draw(fmt, idx, target) {
       let ts = L.titleSize; g.font = `700 ${ts}px "Roboto Slab"`;
       while (g.measureText(L.title).width > INNER_W && ts > 22) { ts--; g.font = `700 ${ts}px "Roboto Slab"`; }
       tsUsed = ts;
-      if (!(PV && EDIT === 'title' && idx === state.current)) { g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82); }
+      if (L.tLines) { tsUsed = L.titleSize; g.font = `700 ${L.titleSize}px "Roboto Slab"`; }
+      if (PV && EDIT === 'title' && idx === state.current) {}
+      else if (L.tLines) { g.fillStyle = L.tGhost ? '#b3b3b8' : '#111'; L.tLines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.titleSize * 0.82 + i * L.tlh)); }
+      else { g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82); }
     } else if (b.kind === 'text') {
       g.fillStyle = L.placeholder ? '#b3b3b8' : '#1d1d1f'; g.font = `400 ${L.size}px "Roboto Slab"`;
       if (!(PV && EDIT === 'text' && idx === state.current)) L.lines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.size * 0.82 + i * L.lh));
@@ -488,7 +498,7 @@ async function draw(fmt, idx, target) {
     hits.push({ kind: b.kind, y0: y - GAP / 2, y1: y + b.h + GAP / 2, y, h: b.h });
     y += b.h + GAP;
   }
-  c._hit = { card: { x: CARD_X, y: cardY, w: CARD_W, h }, header: { y0: cardY, y1: avY + HEADER + 17 }, blocks: hits, over, size: L.size, lh: L.lh, titleSize: L.titleSize, ts: tsUsed, nLines: L.lines.length };
+  c._hit = { card: { x: CARD_X, y: cardY, w: CARD_W, h }, header: { y0: cardY, y1: avY + HEADER + 17 }, blocks: hits, over, size: L.size, lh: L.lh, titleSize: L.titleSize, ts: tsUsed, tlh: L.tlh, nLines: L.lines.length };
 
   if (over) {
     if (fmt === 'feed' && idx === 0 && state.cards.length > 1) {
@@ -1100,10 +1110,7 @@ if (BETA) (() => {
   function tools() {
     const c = cur(), multi = state.cards.length > 1;
     const b = [];
-    if (state.current === 0) b.push(['title', 'Título']);
-    if (!isFull(c)) b.push(['text', 'Texto']);
     b.push(['media', c.photo ? 'Anexo' : '+ Anexo']);
-    if (state.cards.length < MAX_CARDS) b.push(['add', '+ Quadro']);
     if (multi) b.push(['rmcard', 'Remover quadro', 'ghost']);
     $('bTools').innerHTML = b.map(([a, t, k]) => `<button class="chip ${k || ''}" type="button" data-b="${a}">${t}</button>`).join('');
   }
@@ -1124,7 +1131,12 @@ if (BETA) (() => {
     }
   }
   function confirmRm(i) { const c = state.cards[i]; return (!c.text.trim() && !c.photo) || window.confirm(`Remover o quadro ${i + 1}?`); }
-  const _rp = renderPick; renderPick = function () { _rp(); tools(); };
+  const _rp = renderPick; renderPick = function () {
+    _rp();
+    $('pick').insertAdjacentHTML('beforeend', state.cards.length < MAX_CARDS ? '<button class="plus" type="button" data-add="1" aria-label="Adicionar quadro">+</button>' : '');
+    tools();
+  };
+  $('pick').addEventListener('click', e => { if (e.target.closest('[data-add]')) { e.stopImmediatePropagation(); act('add'); } }, true);
 
   /* --- toque na arte --- */
   cv.addEventListener('click', e => {
@@ -1144,20 +1156,14 @@ if (BETA) (() => {
   /* --- título --- */
   function openTitle() {
     const custom = $('titleCustom').value.trim(), sel = $('titleSel').value;
-    $('bTitleIn').value = custom;
-    $('bTitleList').innerHTML = TITLES.map(t => `<button class="row1 ${!noTitle && !custom && t === sel ? 'on' : ''}" type="button" data-t="${esc(t)}">${esc(t)}<span class="ck">✓</span></button>`).join('')
-      + `<button class="row1 muted ${noTitle ? 'on' : ''}" type="button" data-t="">Sem título<span class="ck">✓</span></button>`;
+    $('bTitleList').innerHTML = TITLES.map(t => `<button class="row1 ${!noTitle && !custom && t === sel ? 'on' : ''}" type="button" data-t="${esc(t)}">${esc(t)}<span class="ck">✓</span></button>`).join('');
     open('bsTitle');
   }
   $('bTitleList').addEventListener('click', e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
-    const t = b.dataset.t;
-    if (!t) { noTitle = true; } else { noTitle = false; $('titleSel').value = t; $('titleCustom').value = ''; }
+    noTitle = false; $('titleSel').value = b.dataset.t; $('titleCustom').value = '';
     syncTitle(); refresh(); close('bsTitle');
   });
-  const useCustom = () => { const v = $('bTitleIn').value.trim(); if (!v) return; noTitle = false; $('titleCustom').value = v; syncTitle(); refresh(); close('bsTitle'); };
-  $('bTitleOk').addEventListener('click', useCustom);
-  $('bTitleIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); useCustom(); } });
 
   /* --- edição no lugar (estilo Canva) --- */
   const vp = document.querySelector('meta[name=viewport]'); if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
@@ -1168,10 +1174,10 @@ if (BETA) (() => {
     const h = cv._hit, s = sc();
     // setinha do título
     const tb = blk('title');
-    if (h && tb && state.current === 0 && EDIT !== 'title') {
+    if (h && tb && state.current === 0) {
       tiArrow.style.display = 'block';
-      tiArrow.style.left = ((h.card.x + h.card.w - 56) * s - 13) + 'px';
-      tiArrow.style.top = ((tb.y + tb.h / 2) * s - 13) + 'px';
+      tiArrow.style.left = ((INNER_X + INNER_W - TITLE_GAP_R / 2) * s - 20) + 'px';
+      tiArrow.style.top = ((tb.y + h.titleSize / 2) * s - 20) + 'px';
     } else tiArrow.style.display = 'none';
     if (!EDIT || !h) { inTx.style.display = inTi.style.display = edBox.style.display = 'none'; return; }
     if (EDIT === 'text') {
@@ -1183,10 +1189,11 @@ if (BETA) (() => {
       box(INNER_X, b.y, INNER_W, b.h);
     } else if (EDIT === 'title') {
       const b = blk('title'); if (!b) return;
-      const fs = h.ts * s, lh = h.titleSize * s * 1.2;
+      const fs = h.titleSize * s, lh = h.tlh * s;
       const top = (b.y + h.titleSize * 0.82) * s - (lh - 1.319 * fs) / 2 - 1.048 * fs;
-      Object.assign(inTi.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: (INNER_W * s) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px', height: lh + 'px' });
-      box(INNER_X, b.y, INNER_W, b.h);
+      Object.assign(inTi.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: ((INNER_W - TITLE_GAP_R) * s + 2) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px' });
+      inTi.style.height = 'auto'; inTi.style.height = Math.max(lh, inTi.scrollHeight) + 'px';
+      box(INNER_X, b.y, INNER_W - TITLE_GAP_R, b.h);
     }
   }
   function box(x, y, w, hh) { const s = sc(), p = 10; Object.assign(edBox.style, { display: 'block', left: ((x - p) * s) + 'px', top: ((y - p) * s) + 'px', width: ((w + 2 * p) * s) + 'px', height: ((hh + 2 * p) * s) + 'px' }); }
@@ -1202,8 +1209,10 @@ if (BETA) (() => {
   }
   function editTitle() {
     if (state.current !== 0) return;
-    if (noTitle || !blk('title')) return openTitle();
-    EDIT = 'title'; inTi.value = $('titleCustom').value.trim() || $('titleSel').value; place(); inTi.focus(); inTi.select(); refresh();
+    if (!blk('title')) return openTitle();
+    EDIT = 'title'; inTi.value = noTitle ? '' : ($('titleCustom').value.trim() || $('titleSel').value); place(); inTi.focus();
+    const n = inTi.value.length; try { inTi.setSelectionRange(n, n); } catch (_) {}
+    refresh();
   }
   inTx.addEventListener('input', () => {
     const c = cur(); c.text = inTx.value;
@@ -1211,11 +1220,16 @@ if (BETA) (() => {
     $('saveErr').style.display = 'none'; updateCounts(); place(); refresh();
     const n = c.text.trim().length, lim = limitFor(c); if (n > lim) bToast(`Texto passou do limite: ${n}/${lim}`);
   });
-  inTi.addEventListener('input', () => { noTitle = false; $('titleCustom').value = inTi.value; syncTitle(); refresh(); });
+  inTi.addEventListener('input', () => {
+    if (/\n/.test(inTi.value)) inTi.value = inTi.value.replace(/\n/g, ' ');
+    const v = inTi.value.trim();
+    noTitle = !v; $('titleCustom').value = v; syncTitle(); place(); refresh();
+  });
   inTi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); endEdit(); } });
   inTx.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'text' && document.activeElement !== inTx) endEdit(); }, 120));
-  inTi.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'title' && document.activeElement !== inTi) { if (!inTi.value.trim()) { $('titleCustom').value = ''; syncTitle(); } endEdit(); } }, 120));
-  tiArrow.addEventListener('click', e => { e.stopPropagation(); endEdit(); openTitle(); });
+  inTi.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'title' && document.activeElement !== inTi) endEdit(); }, 120));
+  tiArrow.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+  tiArrow.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); endEdit(); openTitle(); });
   $('pick').addEventListener('click', () => endEdit(), true);
   /* --- anexo --- */
   function openMedia() {
