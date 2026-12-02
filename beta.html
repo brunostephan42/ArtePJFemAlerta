@@ -149,6 +149,13 @@
   #ted .tin { padding:12px 16px 0; }
   #ted textarea { min-height:120px; height:22vh; border:0; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); resize:none; font-size:17px; line-height:1.45; padding:14px; }
   #ted .tfoot { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); padding:6px 4px 0; }
+  body.beta .pv-clip { position:relative; }
+  .pv-clip .ined, .pv-clip .ined:focus { border:0; box-shadow:none; outline:none; padding:0; border-radius:0; background:transparent; min-height:0; }
+  .ined { position:absolute; display:none; margin:0; padding:0; border:0; outline:none; background:transparent; resize:none; overflow:hidden; font-family:'Roboto Slab', Georgia, serif; color:#1d1d1f; caret-color:var(--red); -webkit-appearance:none; appearance:none; border-radius:0; white-space:pre-wrap; word-break:break-word; z-index:2; }
+  .ined::placeholder { color:#b3b3b8; }
+  #inTi { font-weight:700; color:#111; text-transform:uppercase; white-space:nowrap; }
+  .edbox { position:absolute; display:none; border:1.5px dashed rgba(215,38,46,.55); border-radius:6px; pointer-events:none; z-index:1; }
+  #tiArrow { position:absolute; display:none; z-index:3; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:12px; line-height:1; padding:0; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.15); }
   #bToast { position:fixed; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; background:#1d1d1f; color:#fff; font-size:13px; padding:10px 16px; border-radius:12px; max-width:86vw; text-align:center; display:none; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 </style>
 </head>
@@ -186,7 +193,7 @@
       <button data-v="story">Stories 1080×1920</button>
     </div>
     <div class="pick" id="pick" style="margin-top:12px"></div>
-    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
+    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas><div class="edbox" id="edBox"></div><textarea class="ined" id="inTx" rows="1" placeholder="Escreva aqui" aria-label="Texto do quadro"></textarea><input class="ined" id="inTi" type="text" autocomplete="off" aria-label="Título" enterkeyhint="done"><button id="tiArrow" type="button" aria-label="Escolher título pronto">▼</button></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
     <div class="bhint" id="bHint">Toque no título, no texto ou na foto da arte para editar.</div>
     <div class="btools" id="bTools"></div>
   </div>
@@ -217,11 +224,6 @@
   <div class="custom"><input type="text" id="bTitleIn" placeholder="Título personalizado" autocomplete="off"><button type="button" id="bTitleOk">Usar</button></div>
   <div class="list" id="bTitleList"></div></div></div>
 <div class="bs" id="bsMedia"><div class="sh"><div class="grab"></div><h3 id="bMediaTitle">Anexo</h3><div class="list" id="bMediaList"></div></div></div>
-<div id="ted" role="dialog" aria-modal="true" aria-label="Editar texto">
-  <div class="tbar"><b id="tedTitle">Texto</b><button class="done" id="tedDone" type="button">Concluir</button></div>
-  <div class="tprev"><canvas id="tedCv" width="1080" height="1350"></canvas></div>
-  <div class="tin"><textarea id="tedIn" placeholder="Insira aqui o texto"></textarea><div class="tfoot"><span>A arte se ajusta enquanto você digita</span><span id="tedCt"></span></div></div>
-</div>
 <div id="bToast"></div>
 <div id="dash" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
   <div class="dash-in">
@@ -383,7 +385,7 @@ function wrap(text, maxW) {
   return out;
 }
 
-let PV = false;
+let PV = false, EDIT = null;
 const GHOST = 'Toque para escrever o texto';
 function layout(card, idx, fmt, size) {
   const { maxH } = frame(fmt);
@@ -464,15 +466,16 @@ async function draw(fmt, idx, target) {
   g.fillStyle = '#111'; g.font = '700 36px "Roboto Slab"'; g.fillText(NAME, INNER_X + HEADER + 28, avY + 62);
   g.fillStyle = '#6b6b70'; g.font = '400 32px "Roboto Slab"'; g.fillText(HANDLE, INNER_X + HEADER + 28, avY + 106);
 
-  let y = avY + HEADER + 34; const hits = [];
+  let y = avY + HEADER + 34; const hits = []; let tsUsed = L.titleSize;
   for (const b of L.blocks) {
     if (b.kind === 'title') {
       let ts = L.titleSize; g.font = `700 ${ts}px "Roboto Slab"`;
       while (g.measureText(L.title).width > INNER_W && ts > 22) { ts--; g.font = `700 ${ts}px "Roboto Slab"`; }
-      g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82);
+      tsUsed = ts;
+      if (!(PV && EDIT === 'title' && idx === state.current)) { g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82); }
     } else if (b.kind === 'text') {
       g.fillStyle = L.placeholder ? '#b3b3b8' : '#1d1d1f'; g.font = `400 ${L.size}px "Roboto Slab"`;
-      L.lines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.size * 0.82 + i * L.lh));
+      if (!(PV && EDIT === 'text' && idx === state.current)) L.lines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.size * 0.82 + i * L.lh));
     } else if (b.kind === 'photo') {
       const px = INNER_X + (INNER_W - L.pw) / 2, photo = card.photo;
       g.save(); rr(g, px, y, L.pw, L.ph, 28); g.clip();
@@ -482,10 +485,10 @@ async function draw(fmt, idx, target) {
       g.restore();
       c._media = rect;
     }
-    hits.push({ kind: b.kind, y0: y - GAP / 2, y1: y + b.h + GAP / 2 });
+    hits.push({ kind: b.kind, y0: y - GAP / 2, y1: y + b.h + GAP / 2, y, h: b.h });
     y += b.h + GAP;
   }
-  c._hit = { card: { x: CARD_X, y: cardY, w: CARD_W, h }, header: { y0: cardY, y1: avY + HEADER + 17 }, blocks: hits, over };
+  c._hit = { card: { x: CARD_X, y: cardY, w: CARD_W, h }, header: { y0: cardY, y1: avY + HEADER + 17 }, blocks: hits, over, size: L.size, lh: L.lh, titleSize: L.titleSize, ts: tsUsed, nLines: L.lines.length };
 
   if (over) {
     if (fmt === 'feed' && idx === 0 && state.cards.length > 1) {
@@ -1106,12 +1109,12 @@ if (BETA) (() => {
   }
   $('bTools').addEventListener('click', e => { const a = e.target.closest('[data-b]'); if (a) act(a.dataset.b); });
   function act(a) {
-    if (a === 'title') openTitle();
+    if (a === 'title') { endEdit(); openTitle(); }
     if (a === 'text') openTed();
     if (a === 'media') openMedia();
     if (a === 'add') {
       if (state.cards.length >= MAX_CARDS) return;
-      state.cards.push(newCard()); state.current = state.cards.length - 1; renderCards(); refresh(); openTed();
+      endEdit(); state.cards.push(newCard()); state.current = state.cards.length - 1; renderCards(); draw(state.fmt, state.current); bToast('Quadro ' + state.cards.length + ' criado. Toque no texto da arte para escrever.');
     }
     if (a === 'rmcard') {
       const i = state.current, c = state.cards[i];
@@ -1126,13 +1129,14 @@ if (BETA) (() => {
   /* --- toque na arte --- */
   cv.addEventListener('click', e => {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+    if (EDIT) endEdit();
     const h = cv._hit, c = cur(); if (!h) return;
     if (h.full) return openMedia();
     const k = h.card, inside = x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h;
     if (!inside) return h.over ? openMedia() : null;
-    if (y <= h.header.y1) return state.current === 0 ? openTitle() : openTed();
+    if (y <= h.header.y1) return state.current === 0 ? editTitle() : openTed();
     const b = h.blocks.find(b => y >= b.y0 && y <= b.y1);
-    if (b && b.kind === 'title') return openTitle();
+    if (b && b.kind === 'title') return editTitle();
     if (b && b.kind === 'photo') return openMedia();
     openTed();
   });
@@ -1155,25 +1159,64 @@ if (BETA) (() => {
   $('bTitleOk').addEventListener('click', useCustom);
   $('bTitleIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); useCustom(); } });
 
-  /* --- texto --- */
-  const tcv = $('tedCv');
-  function mirror() { if (!$('ted').classList.contains('open')) return; tcv.width = cv.width; tcv.height = cv.height; tcv.getContext('2d').drawImage(cv, 0, 0); }
-  const _draw = draw; draw = async function (fmt, idx, target) { const r = await _draw(fmt, idx, target); if (!target) mirror(); return r; };
-  function tedCount() { const c = cur(), n = c.text.trim().length, lim = limitFor(c); $('tedCt').textContent = `${n}/${lim}`; $('tedCt').style.color = n > lim ? 'var(--red)' : ''; }
+  /* --- edição no lugar (estilo Canva) --- */
+  const vp = document.querySelector('meta[name=viewport]'); if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  const inTx = $('inTx'), inTi = $('inTi'), edBox = $('edBox'), tiArrow = $('tiArrow');
+  const sc = () => cv.clientWidth / cv.width;
+  const blk = k => (cv._hit && cv._hit.blocks || []).find(b => b.kind === k);
+  function place() {
+    const h = cv._hit, s = sc();
+    // setinha do título
+    const tb = blk('title');
+    if (h && tb && state.current === 0 && EDIT !== 'title') {
+      tiArrow.style.display = 'block';
+      tiArrow.style.left = ((h.card.x + h.card.w - 56) * s - 13) + 'px';
+      tiArrow.style.top = ((tb.y + tb.h / 2) * s - 13) + 'px';
+    } else tiArrow.style.display = 'none';
+    if (!EDIT || !h) { inTx.style.display = inTi.style.display = edBox.style.display = 'none'; return; }
+    if (EDIT === 'text') {
+      const b = blk('text'); if (!b) return;
+      const fs = h.size * s, lh = h.lh * s;
+      const top = (b.y + h.size * 0.82) * s - (lh - 1.319 * fs) / 2 - 1.048 * fs;
+      Object.assign(inTx.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: (INNER_W * s + 2) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px', height: Math.max(lh, (b.h) * s + 4) + 'px' });
+      inTx.style.height = 'auto'; inTx.style.height = Math.max(lh, inTx.scrollHeight) + 'px';
+      box(INNER_X, b.y, INNER_W, b.h);
+    } else if (EDIT === 'title') {
+      const b = blk('title'); if (!b) return;
+      const fs = h.ts * s, lh = h.titleSize * s * 1.2;
+      const top = (b.y + h.titleSize * 0.82) * s - (lh - 1.319 * fs) / 2 - 1.048 * fs;
+      Object.assign(inTi.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: (INNER_W * s) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px', height: lh + 'px' });
+      box(INNER_X, b.y, INNER_W, b.h);
+    }
+  }
+  function box(x, y, w, hh) { const s = sc(), p = 10; Object.assign(edBox.style, { display: 'block', left: ((x - p) * s) + 'px', top: ((y - p) * s) + 'px', width: ((w + 2 * p) * s) + 'px', height: ((hh + 2 * p) * s) + 'px' }); }
+  const _draw = draw; draw = async function (fmt, idx, target) { const r = await _draw(fmt, idx, target); if (!target) place(); return r; };
+  window.addEventListener('resize', () => place());
+  function endEdit() { if (!EDIT) return; EDIT = null; inTx.blur(); inTi.blur(); place(); refresh(); }
   function openTed() {
     const c = cur(); if (isFull(c)) return openMedia();
-    $('tedTitle').textContent = state.cards.length > 1 ? `Texto do quadro ${state.current + 1}` : 'Texto';
-    $('tedIn').value = c.text; tedCount();
-    open('ted'); mirror(); refresh();
-    setTimeout(() => { $('tedIn').focus(); const n = $('tedIn').value.length; $('tedIn').setSelectionRange(n, n); }, 60);
+    if (!blk('text')) return;
+    EDIT = 'text'; inTx.value = c.text; place(); inTx.focus();
+    const n = inTx.value.length; try { inTx.setSelectionRange(n, n); } catch (_) {}
+    refresh();
   }
-  $('tedIn').addEventListener('input', () => {
-    const c = cur(); c.text = $('tedIn').value;
+  function editTitle() {
+    if (state.current !== 0) return;
+    if (noTitle || !blk('title')) return openTitle();
+    EDIT = 'title'; inTi.value = $('titleCustom').value.trim() || $('titleSel').value; place(); inTi.focus(); inTi.select(); refresh();
+  }
+  inTx.addEventListener('input', () => {
+    const c = cur(); c.text = inTx.value;
     const hid = $('tx' + state.current); if (hid) hid.value = c.text;
-    $('saveErr').style.display = 'none'; tedCount(); updateCounts(); refresh();
+    $('saveErr').style.display = 'none'; updateCounts(); place(); refresh();
+    const n = c.text.trim().length, lim = limitFor(c); if (n > lim) bToast(`Texto passou do limite: ${n}/${lim}`);
   });
-  $('tedDone').addEventListener('click', () => { $('tedIn').blur(); close('ted'); refresh(); });
-
+  inTi.addEventListener('input', () => { noTitle = false; $('titleCustom').value = inTi.value; syncTitle(); refresh(); });
+  inTi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); endEdit(); } });
+  inTx.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'text' && document.activeElement !== inTx) endEdit(); }, 120));
+  inTi.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'title' && document.activeElement !== inTi) { if (!inTi.value.trim()) { $('titleCustom').value = ''; syncTitle(); } endEdit(); } }, 120));
+  tiArrow.addEventListener('click', e => { e.stopPropagation(); endEdit(); openTitle(); });
+  $('pick').addEventListener('click', () => endEdit(), true);
   /* --- anexo --- */
   function openMedia() {
     const i = state.current, c = cur(), L = [];
