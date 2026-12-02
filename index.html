@@ -108,6 +108,67 @@
   #gate .box { width:100%; max-width:360px; text-align:center; }
   #gate .logo { width:64px; height:64px; margin-bottom:8px; }
   #gate h2 { margin:0 0 14px; font-size:20px; font-weight:900; }
+
+  /* ===== BETA: edição direto na arte ===== */
+  body.beta #titleBox, body.beta #addCard, body.beta #addHint, body.beta #segFmt, body.beta #bHint { display:none !important; }
+  body.beta #pick { display:flex !important; margin-top:0 !important; }
+  body.beta #pick button { width:36px; min-width:36px; height:36px; padding:0; border-radius:50%; font-weight:700; }
+  body.beta .btools { display:none !important; }
+  body.beta main { padding-bottom:0; }
+  body.beta #pick.many { max-width:314px; }
+  body.beta #pick.many button { width:26px; min-width:26px; height:26px; font-size:11px; }
+  body.beta #pick.many button.plus { font-size:16px; }
+  #bAttach { position:absolute; display:none; z-index:2; border:0; border-radius:10px; background:#f1f1f3; color:#55555a; font:inherit; font-size:12px; font-weight:700; cursor:pointer; align-items:center; justify-content:center; gap:6px; padding:0; }
+  #bAttach svg { width:14px; height:14px; flex:none; }
+  #bAttach:active { background:#e6e6ea; }
+  #bRm { position:absolute; display:none; z-index:4; top:6px; right:8px; width:36px; height:36px; border:0; background:transparent; color:#fff; font-size:22px; font-weight:900; line-height:1; padding:0; cursor:pointer; text-shadow:0 1px 3px rgba(0,0,0,.35); -webkit-tap-highlight-color:transparent; }
+  body.beta #pick button.plus { font-size:20px; font-weight:400; line-height:1; color:var(--ink); background:#fff; }
+  body.beta #cards { position:absolute; left:-9999px; top:0; width:320px; height:1px; overflow:hidden; }
+  .betaTag { font-size:10px; font-weight:700; letter-spacing:.06em; background:#fff; color:var(--red); border-radius:999px; padding:3px 8px; }
+  #cv.tappable { cursor:pointer; }
+  .btools { display:none; gap:8px; margin-top:12px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  body.beta .btools { display:flex; }
+  .btools::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:8px 14px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .chip:active { background:var(--bg); }
+  .chip.ghost { color:var(--muted); }
+  .bhint { display:none; text-align:center; font-size:12px; color:var(--muted); margin-top:8px; }
+  body.beta .bhint { display:block; }
+  .bs { position:fixed; inset:0; z-index:20; display:none; align-items:flex-end; justify-content:center; background:rgba(20,20,22,.38); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+  .bs.open { display:flex; }
+  .bs .sh { background:#fff; width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:8px 18px calc(18px + env(safe-area-inset-bottom)); max-height:82vh; overflow:auto; animation:bsUp .2s ease-out; }
+  @keyframes bsUp { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
+  .bs .grab { width:38px; height:5px; border-radius:3px; background:#dcdce0; margin:4px auto 12px; }
+  .bs h3 { margin:0 0 12px; font-size:17px; font-weight:900; }
+  .bs .list { border-top:1px solid var(--line); }
+  .bs .row1 { display:flex; align-items:center; justify-content:space-between; width:100%; border:0; border-bottom:1px solid var(--line); background:none; font:inherit; font-size:15px; text-align:left; padding:13px 2px; color:var(--ink); cursor:pointer; }
+  .bs .row1 .ck { color:var(--red); font-weight:900; visibility:hidden; }
+  .bs .row1.on .ck { visibility:visible; } .bs .row1.on { font-weight:700; }
+  .bs .row1.muted { color:var(--muted); }
+  .bs .act { display:flex; align-items:center; gap:12px; width:100%; border:0; border-bottom:1px solid var(--line); background:none; font:inherit; font-size:15px; text-align:left; padding:14px 2px; color:var(--ink); cursor:pointer; }
+  .bs .act.danger { color:var(--red); }
+  .bs .act .ic { width:30px; height:30px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:14px; flex:none; }
+  .bs .custom { display:flex; gap:8px; margin-bottom:14px; }
+  .bs .custom input { flex:1; }
+  .bs .custom button { flex:none; border:0; border-radius:10px; background:var(--red); color:#fff; font:inherit; font-weight:700; padding:0 16px; cursor:pointer; }
+  #ted { position:fixed; inset:0; z-index:25; background:var(--bg); display:none; flex-direction:column; }
+  #ted.open { display:flex; }
+  #ted .tbar { display:flex; align-items:center; justify-content:space-between; padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+  #ted .tbar b { font-size:15px; }
+  #ted .done { border:0; background:var(--red); color:#fff; font:inherit; font-weight:700; font-size:14px; border-radius:999px; padding:8px 18px; cursor:pointer; }
+  #ted .tprev { flex:none; display:flex; justify-content:center; padding:0 16px; }
+  #ted .tprev canvas { height:34vh; width:auto; max-width:100%; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.12); }
+  #ted .tin { padding:12px 16px 0; }
+  #ted textarea { min-height:120px; height:22vh; border:0; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); resize:none; font-size:17px; line-height:1.45; padding:14px; }
+  #ted .tfoot { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); padding:6px 4px 0; }
+  body.beta .pv-clip { position:relative; }
+  .pv-clip .ined, .pv-clip .ined:focus { border:0; box-shadow:none; outline:none; padding:0; border-radius:0; background:transparent; min-height:0; }
+  .ined { position:absolute; display:none; margin:0; padding:0; border:0; outline:none; background:transparent; resize:none; overflow:hidden; font-family:'Roboto Slab', Georgia, serif; color:#1d1d1f; caret-color:var(--red); -webkit-appearance:none; appearance:none; border-radius:0; white-space:pre-wrap; word-break:break-word; z-index:2; }
+  .ined::placeholder { color:#b3b3b8; }
+  #inTi { font-weight:700; color:#111; text-transform:uppercase; }
+  .edbox { position:absolute; display:none; border:1.5px dashed rgba(215,38,46,.55); border-radius:6px; pointer-events:none; z-index:1; }
+  #tiArrow { position:absolute; display:none; z-index:5; width:40px; height:40px; border:0; background:transparent; color:#1d1d1f; font-size:13px; line-height:1; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #bToast { position:fixed; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; background:#1d1d1f; color:#fff; font-size:13px; padding:10px 16px; border-radius:12px; max-width:86vw; text-align:center; display:none; box-shadow:0 4px 16px rgba(0,0,0,.2); }
 </style>
 </head>
 <body>
@@ -128,7 +189,7 @@
 </header>
 
 <main>
-  <div class="box">
+  <div class="box" id="titleBox">
     <div class="card-head"><label class="t" for="titleSel" style="margin:0">1. Título</label><button class="rm" id="noTitle" type="button">Sem título</button></div>
     <select id="titleSel"></select>
     <input type="text" id="titleCustom" placeholder="Ou digite um título personalizado" autocomplete="off" style="margin-top:10px">
@@ -136,7 +197,7 @@
 
   <div id="cards"></div>
   <button class="btn add" id="addCard">+ Adicionar quadro (carrossel)</button>
-  <div class="hint" style="text-align:center;margin-bottom:14px">Com mais de um quadro, a arte vira carrossel. Máximo de 20.</div>
+  <div class="hint" id="addHint" style="text-align:center;margin-bottom:14px">Com mais de um quadro, a arte vira carrossel. Máximo de 20.</div>
 
   <div class="box">
     <div class="seg" id="segFmt">
@@ -144,7 +205,9 @@
       <button data-v="story">Stories 1080×1920</button>
     </div>
     <div class="pick" id="pick" style="margin-top:12px"></div>
-    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
+    <div class="preview-wrap"><div class="pv-row"><div class="pv-clip"><canvas id="cv" width="1080" height="1350" aria-label="Prévia da arte"></canvas><div class="edbox" id="edBox"></div><textarea class="ined" id="inTx" rows="1" placeholder="Escreva aqui" aria-label="Texto do quadro"></textarea><textarea class="ined" id="inTi" rows="1" autocomplete="off" aria-label="Título" enterkeyhint="done" placeholder="TÍTULO"></textarea><button id="tiArrow" type="button" aria-label="Escolher título pronto">▼</button><button id="bAttach" type="button" aria-label="Inserir anexo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Anexo</button><button id="bRm" type="button" aria-label="Remover este quadro">✕</button></div><div class="vslider" id="vy" role="slider" tabindex="0" aria-label="Enquadramento do anexo (para cima / para baixo)" aria-valuemin="0" aria-valuemax="100" style="display:none"><span class="va" style="top:6px">▲</span><div class="vtrack"><div class="vthumb"></div></div><span class="va" style="bottom:6px">▼</span></div></div></div>
+    <div class="bhint" id="bHint">Toque no título, no texto ou na foto da arte para editar.</div>
+    <div class="btools" id="bTools"></div>
   </div>
 
   <div class="err" id="saveErr" style="text-align:center"></div>
@@ -168,6 +231,11 @@
   </div>
 </main>
 
+
+<div class="bs" id="bsTitle"><div class="sh"><div class="grab"></div><h3>Título</h3>
+  <div class="list" id="bTitleList"></div></div></div>
+<div class="bs" id="bsMedia"><div class="sh"><div class="grab"></div><h3 id="bMediaTitle">Anexo</h3><div class="list" id="bMediaList"></div></div></div>
+<div id="bToast"></div>
 <div id="dash" role="dialog" aria-modal="true" aria-labelledby="dashTitle">
   <div class="dash-in">
     <div class="card-head" style="margin:0 0 12px"><h3 id="dashTitle" style="margin:0">Painel</h3><button class="rm" id="dashClose" type="button">Fechar <span class="x">✕</span></button></div>
@@ -226,6 +294,7 @@
 
 <script>
 {
+const BETA = false;
 /* ======== CONFIGURAÇÕES — troque aqui no rebrand ======== */
 const RED = '#D7262E';
 const NAME = 'Prefeitura em Alerta';
@@ -327,20 +396,29 @@ function wrap(text, maxW) {
   return out;
 }
 
+let PV = false, EDIT = null;
+const TITLE_GAP_R = 80, ATTACH_H = 104;
+const GHOST = 'Toque para escrever o texto';
 function layout(card, idx, fmt, size) {
   const { maxH } = frame(fmt);
-  const title = idx === 0 ? getTitle() : '';
-  const titleSize = 48;
-  const text = card.text.trim() || (card.photo || title ? '' : PLACEHOLDER);
+  const titleRaw = idx === 0 ? getTitle() : '';
+  const tGhost = BETA && PV && idx === 0 && !titleRaw;
+  const title = titleRaw || (tGhost ? 'TÍTULO' : '');
+  const titleSize = 48, tlh = 58;
+  let tLines = null;
+  if (BETA && title) { measure.font = `700 ${titleSize}px "Roboto Slab"`; tLines = wrap(title, INNER_W - TITLE_GAP_R); }
+  const ghost = BETA && PV && !card.text.trim() && !isFull(card);
+  const text = card.text.trim() || (ghost ? GHOST : (card.photo || title ? '' : PLACEHOLDER));
   measure.font = `400 ${size}px "Roboto Slab"`;
   const lines = text ? wrap(text, INNER_W) : [];
   const lh = Math.round(size * 1.48);
   const blocks = [];
-  if (title) blocks.push({ kind: 'title', h: titleSize });
+  if (title) blocks.push({ kind: 'title', h: tLines ? tLines.length * tlh - (tlh - titleSize) : titleSize });
   const photoBlock = inCard(card) ? { kind: 'photo', h: 0 } : null;
   if (photoBlock && card.pos === 'above') blocks.push(photoBlock);
   if (lines.length) blocks.push({ kind: 'text', h: lines.length * lh - (lh - size) + 8 });
   if (photoBlock && card.pos === 'below') blocks.push(photoBlock);
+  if (BETA && PV && !card.photo) blocks.push({ kind: 'attach', h: ATTACH_H });
   const fixed = PAD + HEADER + 34 + blocks.reduce((s, b) => s + b.h, 0) + GAP * Math.max(0, blocks.length - 1) + PAD;
   let pw = INNER_W, ph = 0;
   if (photoBlock) {
@@ -350,7 +428,7 @@ function layout(card, idx, fmt, size) {
   }
   const h = fixed + ph;
   const ok = h <= maxH && (!photoBlock || card.shape !== 'square' || ph >= 420);
-  return { ok, h, blocks, lines, lh, size, title, titleSize, pw, ph, placeholder: !card.text.trim() && !card.photo && !title };
+  return { ok, h, blocks, lines, lh, size, title, titleSize, pw, ph, placeholder: !card.text.trim() && (ghost || (!card.photo && !title)), tLines, tlh, tGhost };
 }
 
 function bestSize(card, idx, fmt) {
@@ -365,17 +443,18 @@ function rr(g, x, y, w, h, r) {
 
 async function draw(fmt, idx, target) {
   const [chancela, logo, hand] = await assets;
+  PV = !target;
   const { H, centerY } = frame(fmt);
   const c = target || $('cv'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  c._media = null;
+  c._media = null; c._hit = null;
   const card = state.cards[idx];
   if (isFull(card)) {
     const photo = card.photo, sc = Math.max(W / mw(photo), H / mh(photo)), dw = mw(photo) * sc, dh = mh(photo) * sc, f = card.photoY / 100;
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const rect = { px: 0, py: 0, pw: W, ph: H, r: 0, dx: (W - dw) * f, dy: (H - dh) * f, dw, dh };
     g.drawImage(photo, rect.dx, rect.dy, dw, dh);
-    c._media = rect;
+    c._media = rect; c._hit = { full: true };
     return c;
   }
   const L = layout(card, idx, fmt, sharedSize(fmt));
@@ -404,15 +483,19 @@ async function draw(fmt, idx, target) {
   g.fillStyle = '#111'; g.font = '700 36px "Roboto Slab"'; g.fillText(NAME, INNER_X + HEADER + 28, avY + 62);
   g.fillStyle = '#6b6b70'; g.font = '400 32px "Roboto Slab"'; g.fillText(HANDLE, INNER_X + HEADER + 28, avY + 106);
 
-  let y = avY + HEADER + 34;
+  let y = avY + HEADER + 34; const hits = []; let tsUsed = L.titleSize;
   for (const b of L.blocks) {
     if (b.kind === 'title') {
       let ts = L.titleSize; g.font = `700 ${ts}px "Roboto Slab"`;
       while (g.measureText(L.title).width > INNER_W && ts > 22) { ts--; g.font = `700 ${ts}px "Roboto Slab"`; }
-      g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82);
+      tsUsed = ts;
+      if (L.tLines) { tsUsed = L.titleSize; g.font = `700 ${L.titleSize}px "Roboto Slab"`; }
+      if (PV && EDIT === 'title' && idx === state.current) {}
+      else if (L.tLines) { g.fillStyle = L.tGhost ? '#b3b3b8' : '#111'; L.tLines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.titleSize * 0.82 + i * L.tlh)); }
+      else { g.fillStyle = '#111'; g.fillText(L.title, INNER_X, y + L.titleSize * 0.82); }
     } else if (b.kind === 'text') {
       g.fillStyle = L.placeholder ? '#b3b3b8' : '#1d1d1f'; g.font = `400 ${L.size}px "Roboto Slab"`;
-      L.lines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.size * 0.82 + i * L.lh));
+      if (!(PV && EDIT === 'text' && idx === state.current)) L.lines.forEach((ln, i) => g.fillText(ln, INNER_X, y + L.size * 0.82 + i * L.lh));
     } else if (b.kind === 'photo') {
       const px = INNER_X + (INNER_W - L.pw) / 2, photo = card.photo;
       g.save(); rr(g, px, y, L.pw, L.ph, 28); g.clip();
@@ -422,8 +505,10 @@ async function draw(fmt, idx, target) {
       g.restore();
       c._media = rect;
     }
+    hits.push({ kind: b.kind, y0: y - GAP / 2, y1: y + b.h + GAP / 2, y, h: b.h });
     y += b.h + GAP;
   }
+  c._hit = { card: { x: CARD_X, y: cardY, w: CARD_W, h }, header: { y0: cardY, y1: avY + HEADER + 17 }, blocks: hits, over, size: L.size, lh: L.lh, titleSize: L.titleSize, ts: tsUsed, tlh: L.tlh, nLines: L.lines.length };
 
   if (over) {
     if (fmt === 'feed' && idx === 0 && state.cards.length > 1) {
@@ -520,7 +605,7 @@ $('cards').addEventListener('change', e => {
   const i = +box.dataset.i, f = e.target.files[0]; if (!f) return;
   const old = state.cards[i].photo; if (isVid(state.cards[i])) { old.pause(); URL.revokeObjectURL(old.src); }
   if (f.type.startsWith('video/')) {
-    const err = m => { const el = $('perr' + i); el.textContent = m; el.style.display = 'block'; };
+    const err = m => showPerr(i, m);
     const url = URL.createObjectURL(f);
     loadVideo(url).then(v => {
       if (v.duration > MAX_VIDEO_S + 0.5) { URL.revokeObjectURL(url); return err('Esse vídeo tem mais de 60 segundos. Corte antes e tente de novo.'); }
@@ -541,7 +626,7 @@ $('cards').addEventListener('click', e => {
   if (act === 'paste') pasteClip(i);
 });
 // Colar foto copiada (clipboard)
-function showPerr(i, m) { const el = $('perr' + i); if (el) { el.textContent = m; el.style.display = 'block'; } }
+function showPerr(i, m) { const el = $('perr' + i); if (el) { el.textContent = m; el.style.display = 'block'; } if (BETA && window.bToast) window.bToast(m); }
 async function useBlob(i, blob) {
   const src = await new Promise((ok, no) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = no; rd.readAsDataURL(blob); });
   const img = await loadImg(src);
@@ -677,7 +762,7 @@ function validate() {
   if (bad === -1) return true;
   $('saveErr').textContent = state.cards.length > 1 ? `O quadro ${bad + 1} está vazio: coloque texto, título ou anexo.` : 'A arte está vazia: coloque texto, título ou anexo.';
   $('saveErr').style.display = 'block';
-  $('tx' + bad).focus();
+  if (BETA) { state.current = bad; renderPick(); refresh(); } else $('tx' + bad).focus();
   return false;
 }
 function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`; }
@@ -837,12 +922,13 @@ const PEOPLE = {
   'wesllapn@gmail.com': 'Weslla',
   'juliapesso@gmail.com': 'Júlia',
 };
-const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog","Inserida no Painel a aba Sobre: objetivo do app e como funciona a segurança","Removido o limite de 15 posts por hora, para não travar a comunicação em calamidades","Inserido o botão de emergência \"Desligar app\" na aba Sobre: qualquer pessoa da equipe desliga, só o administrador religa, com registro de quem fez","Aviso automático ao administrador por e-mail e notificação no celular quando o app é desligado ou religado","Na prévia do carrossel, arrastar a arte para o lado passa para o quadro seguinte ou anterior"]], ["1.5", ["Inserido o botão Colar ao lado de Inserir: cola a foto copiada (no computador, Ctrl+V também funciona)","Enquadramento do anexo virou uma barra vertical ao lado da prévia: arrastar para cima sobe a foto, para baixo desce","Botões de anexo simplificados: sem anexo, aparecem Inserir e Colar; com anexo, só Remover anexo","Removido o texto \"A letra se ajusta sozinha para caber\"","Liberado salvar e postar sem texto, só com título e/ou anexo (só é bloqueado o quadro totalmente vazio)","Contador de caracteres subiu para a linha dos botões Inserir, Colar e engrenagem, deixando o quadro mais compacto"]]];
+const CHANGELOG = [["1.0", ["Gerador de arte estilo tweet, funcionando no celular e no computador", "Formatos feed (1080×1350) e stories (1080×1920)", "Fonte Roboto Slab, vermelho #D7262E e chancela da Prefeitura", "Tamanho da letra se ajusta sozinho ao texto", "Foto opcional, com enquadramento ajustável", "Salvar na galeria do iPhone em duas etapas (Gerar → Salvar na galeria)", "Acesso por senha", "Texto de exemplo em cinza no lugar do texto padrão", "Pode ser instalado na tela de início do celular, com nome e ícone próprios", "Publicado no GitHub Pages"]], ["1.1", ["Inserido o carrossel: vários quadros, com o texto dividido por quem escreve", "Título aparece só no primeiro quadro", "Ícone de mãozinha no primeiro quadro indicando que é carrossel", "Stories: um story por quadro", "Inserida a lista de títulos prontos, com campo de título personalizado embaixo", "Título padrão é o primeiro da lista", "Foto horizontal ou quadrada, acima ou abaixo do texto, configurada na engrenagem de cada quadro", "Limite de 20 quadros por carrossel", "Mesmo tamanho de letra em todos os quadros", "Engrenagem sem contorno e alinhada ao botão", "Palavras muito longas quebram com hífen", "Botões na ordem Trocar foto, Remover foto e engrenagem", "Removidos o subtítulo do topo e a explicação do título"]], ["1.2", ["Criado o \"porteiro\" (Cloudflare) com login por código no e-mail, só para a equipe cadastrada", "Inseridas as caixas Feed e Stories com ícones e o botão Postar", "Janela de confirmação antes de postar, com prévia, legenda editável e resultado por destino", "Versão sem login (GitHub) não mostra os botões de postar", "Limite de 15 posts por hora, histórico de postagens e botão de pausa para o administrador", "Inserido o botão Salvar, que respeita as caixas Feed e Stories marcadas", "Removido o texto \"Marque onde postar\"", "Botões \"Gerar feed\" e \"Feed + stories\" escondidos na versão com login", "Removida a caixa Tweet (X suspenso pelo custo da API)", "Inserida a possibilidade de anexar vídeo curto (até 60 s), que sai em .mp4 com som", "\"Inserir foto\" passou a se chamar \"Inserir anexo\"", "Removido o texto \"Logado como… Instagram ainda não conectado\"", "Postar e Salvar na mesma linha, com ícones de seta", "Inserida a possibilidade de colocar vídeos em todo o carrossel (fotos em .png e vídeos em .mp4, numerados)", "Salvar à esquerda e Postar maior à direita", "Ícone e texto centralizados nos botões de baixo", "Corrigido o som do vídeo quando Feed e Stories são salvos juntos", "Nome no topo passou de \"Gerador PJF em Alerta\" para \"PJF em Alerta\"", "Logo nova em todo o sistema: arte, topo, tela de senha e ícone do app"]], ["1.3", ["Inserida a opção de foto ou vídeo ocupando a arte inteira, na engrenagem", "Enquadramento do anexo em tela cheia funciona também para os lados", "Opção passou a se chamar \"Estilo\": Anexo no Card, Apenas Anexo e Anexo com Texto", "\"Anexo com Texto\": foto ou vídeo na arte inteira, com o card branco por cima", "Inserido o controle \"Posição do card\" para subir ou descer o card no Anexo com Texto", "Inserida a opção \"Sem título\" no fim da lista de títulos", "Instagram @pjfemalerta conectado ao sistema: postagem automática operante", "Ícones do app liberados para o iPhone baixar sem login (ícone correto na tela de início)"]], ["1.4", ["\"Sem título\" saiu da lista e virou link no canto do box \"1. Título\"; ao clicar, título pronto e personalizado ficam cinza e travados", "Link \"Sem título\" vira \"Usar título\" para trazer o título de volta", "Inserido um ✕ vermelho ao lado de \"Remover quadro\"", "Inserido o Painel (link no topo, à direita): últimos 9 posts e changelog","Inserida no Painel a aba Sobre: objetivo do app e como funciona a segurança","Removido o limite de 15 posts por hora, para não travar a comunicação em calamidades","Inserido o botão de emergência \"Desligar app\" na aba Sobre: qualquer pessoa da equipe desliga, só o administrador religa, com registro de quem fez","Aviso automático ao administrador por e-mail e notificação no celular quando o app é desligado ou religado","Na prévia do carrossel, arrastar a arte para o lado passa para o quadro seguinte ou anterior"]], ["1.5", ["Inserido o botão Colar ao lado de Inserir: cola a foto copiada (no computador, Ctrl+V também funciona)","Enquadramento do anexo virou uma barra vertical ao lado da prévia: arrastar para cima sobe a foto, para baixo desce","Botões de anexo simplificados: sem anexo, aparecem Inserir e Colar; com anexo, só Remover anexo","Removido o texto \"A letra se ajusta sozinha para caber\"","Liberado salvar e postar sem texto, só com título e/ou anexo (só é bloqueado o quadro totalmente vazio)","Contador de caracteres subiu para a linha dos botões Inserir, Colar e engrenagem, deixando o quadro mais compacto","Inserido \"Desenvolvido por Bruno Stephan\" na aba Sobre"]]];
 const who = e => PEOPLE[(e || '').toLowerCase()] || (e || '').split('@')[0];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ABOUT_HTML = `<div class="dash-log dash-about">
 <h4>O que é o PJF em Alerta</h4>
 <p>O PJF em Alerta é a ferramenta da Secretaria de Comunicação da Prefeitura de Juiz de Fora para publicar avisos de utilidade pública com rapidez, principalmente em períodos de chuva e em situações de risco, como alagamentos, deslizamentos, interdições de vias e orientações da Defesa Civil. A equipe de plantão escreve o texto, anexa foto ou vídeo se quiser, e o sistema gera a arte no padrão visual do canal e publica direto no Instagram @pjfemalerta. Em uma emergência, cada minuto conta: o objetivo é que a informação oficial chegue ao cidadão em segundos, com o mesmo padrão e sem depender de computador, programa de edição ou de uma pessoa específica.</p>
+<p>Desenvolvido por Bruno Stephan.</p>
 <h4>Como funciona a segurança</h4>
 <p><b>1. Quem pode entrar.</b> O endereço com o botão Postar é protegido pelo Cloudflare Access (Cloudflare Zero Trust). Só entra quem está numa lista fechada de e-mails da equipe. Não existe senha: a cada acesso, a pessoa digita o e-mail e recebe um código de uso único (one-time PIN) que vale por poucos minutos. E-mail fora da lista não recebe código. Para tirar o acesso de alguém, basta remover o e-mail da lista.</p>
 <p><b>2. Conferência em cada pedido.</b> Depois do login, o Cloudflare entrega ao navegador um "crachá" digital assinado (JWT, assinatura RS256). Toda vez que alguém tenta postar, o servidor do sistema (um Cloudflare Worker) confere a assinatura desse crachá com as chaves públicas da própria Cloudflare, a validade e o destino. Sem crachá válido, nada é publicado, mesmo que alguém descubra os endereços internos.</p>
@@ -1017,6 +1103,191 @@ $('pconfGo').addEventListener('click', async () => {
   else { go.style.display = 'none'; $('pconfOk').textContent = 'Tudo publicado!'; $('pconfOk').style.display = 'block'; $('pconfClose').textContent = 'Fechar'; }
 });
 
+
+/* ===================== BETA: edição direto na arte ===================== */
+if (BETA) (() => {
+  document.body.classList.add('beta');
+  const h1 = document.querySelector('header h1'); if (h1) h1.insertAdjacentHTML('afterend', '<span class="betaTag">BETA</span>');
+  const cv = $('cv'); cv.classList.add('tappable');
+  let tt;
+  window.bToast = m => { const el = $('bToast'); el.textContent = m; el.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => { el.style.display = 'none'; }, 3200); };
+  const open = id => { $(id).classList.add('open'); };
+  const close = id => { $(id).classList.remove('open'); };
+  document.querySelectorAll('.bs').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+  const cur = () => state.cards[state.current];
+  const go = i => { state.current = i; renderPick(); refresh(); };
+
+  /* --- barra de ferramentas --- */
+  function tools() {
+    const c = cur(), multi = state.cards.length > 1;
+    const b = [];
+    b.push(['media', c.photo ? 'Anexo' : '+ Anexo']);
+    if (multi) b.push(['rmcard', 'Remover quadro', 'ghost']);
+    $('bTools').innerHTML = b.map(([a, t, k]) => `<button class="chip ${k || ''}" type="button" data-b="${a}">${t}</button>`).join('');
+  }
+  $('bTools').addEventListener('click', e => { const a = e.target.closest('[data-b]'); if (a) act(a.dataset.b); });
+  function act(a) {
+    if (a === 'title') { endEdit(); openTitle(); }
+    if (a === 'text') openTed();
+    if (a === 'media') openMedia();
+    if (a === 'add') {
+      if (state.cards.length >= MAX_CARDS) return;
+      endEdit(); state.cards.push(newCard()); state.current = state.cards.length - 1; renderCards(); draw(state.fmt, state.current);
+    }
+    if (a === 'rmcard') {
+      const i = state.current, c = state.cards[i];
+      if (!confirmRm(i)) return;
+      if (isVid(c)) { c.photo.pause(); URL.revokeObjectURL(c.photo.src); }
+      state.cards.splice(i, 1); state.current = Math.min(i, state.cards.length - 1); renderCards(); refresh();
+    }
+  }
+  function confirmRm(i) { const c = state.cards[i]; return (!c.text.trim() && !c.photo) || window.confirm(`Remover o quadro ${i + 1}?`); }
+  const _rp = renderPick; renderPick = function () {
+    _rp();
+    $('pick').insertAdjacentHTML('beforeend', state.cards.length < MAX_CARDS ? '<button class="plus" type="button" data-add="1" aria-label="Adicionar quadro">+</button>' : '');
+    $('pick').classList.toggle('many', state.cards.length > 6);
+    tools(); requestAnimationFrame(fit);
+  };
+  $('pick').addEventListener('click', e => { if (e.target.closest('[data-add]')) { e.stopImmediatePropagation(); act('add'); } }, true);
+
+  /* --- toque na arte --- */
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+    if (EDIT) endEdit();
+    const h = cv._hit, c = cur(); if (!h) return;
+    if (h.full) return openMedia();
+    const k = h.card, inside = x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h;
+    if (!inside) return h.over ? openMedia() : null;
+    if (y <= h.header.y1) return state.current === 0 ? editTitle() : openTed();
+    const b = h.blocks.find(b => y >= b.y0 && y <= b.y1);
+    if (b && b.kind === 'title') return editTitle();
+    if (b && b.kind === 'photo') return openMedia();
+    openTed();
+  });
+
+  /* --- título --- */
+  function openTitle() {
+    const custom = $('titleCustom').value.trim(), sel = $('titleSel').value;
+    $('bTitleList').innerHTML = TITLES.map(t => `<button class="row1 ${!noTitle && !custom && t === sel ? 'on' : ''}" type="button" data-t="${esc(t)}">${esc(t)}<span class="ck">✓</span></button>`).join('');
+    open('bsTitle');
+  }
+  $('bTitleList').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    noTitle = false; $('titleSel').value = b.dataset.t; $('titleCustom').value = '';
+    syncTitle(); refresh(); close('bsTitle');
+  });
+
+  /* --- edição no lugar (estilo Canva) --- */
+  const vp = document.querySelector('meta[name=viewport]'); if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
+  const inTx = $('inTx'), inTi = $('inTi'), edBox = $('edBox'), tiArrow = $('tiArrow');
+  const sc = () => cv.clientWidth / cv.width;
+  const blk = k => (cv._hit && cv._hit.blocks || []).find(b => b.kind === k);
+  function place() {
+    const h = cv._hit, s = sc();
+    // setinha do título
+    const tb = blk('title');
+    if (h && tb && state.current === 0) {
+      tiArrow.style.display = 'block';
+      tiArrow.style.left = ((INNER_X + INNER_W - TITLE_GAP_R / 2) * s - 20) + 'px';
+      tiArrow.style.top = ((tb.y + h.titleSize / 2) * s - 20) + 'px';
+    } else tiArrow.style.display = 'none';
+    const ab = blk('attach'), bA = $('bAttach');
+    if (h && ab && !cur().photo) Object.assign(bA.style, { display: 'flex', left: (INNER_X * s) + 'px', top: ((ab.y + 12) * s) + 'px', width: (INNER_W * s) + 'px', height: ((ab.h - 24) * s) + 'px' });
+    else bA.style.display = 'none';
+    $('bRm').style.display = state.cards.length > 1 ? 'block' : 'none';
+    if (!EDIT || !h) { inTx.style.display = inTi.style.display = edBox.style.display = 'none'; return; }
+    if (EDIT === 'text') {
+      const b = blk('text'); if (!b) return;
+      const fs = h.size * s, lh = h.lh * s;
+      const top = (b.y + h.size * 0.82) * s - (lh - 1.319 * fs) / 2 - 1.048 * fs;
+      Object.assign(inTx.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: (INNER_W * s + 2) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px', height: Math.max(lh, (b.h) * s + 4) + 'px' });
+      inTx.style.height = 'auto'; inTx.style.height = Math.max(lh, inTx.scrollHeight) + 'px';
+      box(INNER_X, b.y, INNER_W, b.h);
+    } else if (EDIT === 'title') {
+      const b = blk('title'); if (!b) return;
+      const fs = h.titleSize * s, lh = h.tlh * s;
+      const top = (b.y + h.titleSize * 0.82) * s - (lh - 1.319 * fs) / 2 - 1.048 * fs;
+      Object.assign(inTi.style, { display: 'block', left: (INNER_X * s) + 'px', top: top + 'px', width: ((INNER_W - TITLE_GAP_R) * s + 2) + 'px', fontSize: fs + 'px', lineHeight: lh + 'px' });
+      inTi.style.height = 'auto'; inTi.style.height = Math.max(lh, inTi.scrollHeight) + 'px';
+      box(INNER_X, b.y, INNER_W - TITLE_GAP_R, b.h);
+    }
+  }
+  function box(x, y, w, hh) { const s = sc(), p = 10; Object.assign(edBox.style, { display: 'block', left: ((x - p) * s) + 'px', top: ((y - p) * s) + 'px', width: ((w + 2 * p) * s) + 'px', height: ((hh + 2 * p) * s) + 'px' }); }
+  const _draw = draw; draw = async function (fmt, idx, target) { const r = await _draw(fmt, idx, target); if (!target) place(); return r; };
+  window.addEventListener('resize', () => place());
+  function endEdit() { if (!EDIT) return; EDIT = null; inTx.blur(); inTi.blur(); place(); refresh(); }
+  function openTed() {
+    const c = cur(); if (isFull(c)) return openMedia();
+    if (!blk('text')) return;
+    EDIT = 'text'; inTx.value = c.text; place(); inTx.focus();
+    const n = inTx.value.length; try { inTx.setSelectionRange(n, n); } catch (_) {}
+    refresh();
+  }
+  function editTitle() {
+    if (state.current !== 0) return;
+    if (!blk('title')) return openTitle();
+    EDIT = 'title'; inTi.value = noTitle ? '' : ($('titleCustom').value.trim() || $('titleSel').value); place(); inTi.focus();
+    const n = inTi.value.length; try { inTi.setSelectionRange(n, n); } catch (_) {}
+    refresh();
+  }
+  inTx.addEventListener('input', () => {
+    const c = cur(); c.text = inTx.value;
+    const hid = $('tx' + state.current); if (hid) hid.value = c.text;
+    $('saveErr').style.display = 'none'; updateCounts(); place(); refresh();
+    const n = c.text.trim().length, lim = limitFor(c); if (n > lim) bToast(`Texto passou do limite: ${n}/${lim}`);
+  });
+  inTi.addEventListener('input', () => {
+    if (/\n/.test(inTi.value)) inTi.value = inTi.value.replace(/\n/g, ' ');
+    const v = inTi.value.trim();
+    noTitle = !v; $('titleCustom').value = v; syncTitle(); place(); refresh();
+  });
+  inTi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); endEdit(); } });
+  inTx.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'text' && document.activeElement !== inTx) endEdit(); }, 120));
+  inTi.addEventListener('blur', () => setTimeout(() => { if (EDIT === 'title' && document.activeElement !== inTi) endEdit(); }, 120));
+  tiArrow.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+  tiArrow.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); endEdit(); openTitle(); });
+  $('pick').addEventListener('click', () => endEdit(), true);
+  /* --- anexo --- */
+  function openMedia() {
+    const i = state.current, c = cur(), L = [];
+    $('bMediaTitle').textContent = state.cards.length > 1 ? `Anexo do quadro ${i + 1}` : 'Anexo';
+    if (!c.photo) { L.push(['ins', '＋', 'Inserir foto ou vídeo']); L.push(['paste', '⧉', 'Colar foto copiada']); }
+    L.push(['cfg', '⚙', 'Estilo e posição']);
+    if (isOver(c)) L.push(['cardY', '↕', 'Posição do card']);
+    if (c.photo) L.push(['rm', '✕', 'Remover anexo', 'danger']);
+    $('bMediaList').innerHTML = L.map(([a, ic, t, k]) => `<button class="act ${k || ''}" type="button" data-m="${a}"><span class="ic">${ic}</span>${t}</button>`).join('')
+      + (isOver(c) ? `<div id="bCardY" style="display:none;padding:12px 2px 4px"><input type="range" min="0" max="100" value="${c.cardY}"></div>` : '');
+    open('bsMedia');
+  }
+  $('bMediaList').addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const i = state.current, c = cur(), a = b.dataset.m;
+    if (a === 'ins') { close('bsMedia'); const inp = $('ph' + i); if (inp) inp.click(); }
+    if (a === 'paste') { close('bsMedia'); pasteClip(i); }
+    if (a === 'cfg') { close('bsMedia'); openCfg(i); }
+    if (a === 'cardY') { $('bCardY').style.display = 'block'; }
+    if (a === 'rm') { if (isVid(c)) { c.photo.pause(); URL.revokeObjectURL(c.photo.src); } c.photo = null; renderCards(); refresh(); close('bsMedia'); }
+  });
+  $('bMediaList').addEventListener('input', e => { if (e.target.type === 'range') { cur().cardY = +e.target.value; refresh(); } });
+
+  $('bAttach').addEventListener('click', e => { e.stopPropagation(); endEdit(); openMedia(); });
+  $('bRm').addEventListener('click', e => { e.stopPropagation(); endEdit(); act('rmcard'); });
+  /* tela fixa: encolhe a prévia até caber sem rolar */
+  function fit() {
+    if (EDIT) return;
+    const wrap = document.querySelector('.preview-wrap'); wrap.style.maxWidth = '';
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 0) {
+      const extra = $('vy').style.display === 'none' ? 0 : 42;
+      const ch = Math.max(240, cv.clientHeight - over - 2);
+      wrap.style.maxWidth = Math.round(ch * cv.width / cv.height + extra) + 'px';
+    }
+    place();
+  }
+  window.addEventListener('resize', () => { if (!EDIT) fit(); });
+  const _sv = syncVY; syncVY = function () { _sv(); if (typeof fit === 'function') requestAnimationFrame(fit); };
+  renderPick(); setTimeout(fit, 300);
+})();
 renderCards(); draw(state.fmt, 0); initPost();
 }
 </script>
